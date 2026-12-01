@@ -16,4 +16,7 @@ export const env = {
   /** Max simulated latency for mock calls, in ms. */
   mockLatencyMs: readNumber(import.meta.env.MOCK_LATENCY, 350),
   apiBaseUrl: import.meta.env.API_BASE_URL ?? '/api',
+  /** Supabase Auth (only used when DATA_SOURCE=api). */
+  supabaseUrl: import.meta.env.SUPABASE_URL ?? '',
+  supabasePublishableKey: import.meta.env.SUPABASE_PUBLISHABLE_KEY ?? '',
 } as const;
