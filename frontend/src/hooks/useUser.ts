@@ -4,6 +4,8 @@ import type { UpdateUserInput } from '../types/user';
 import { queryKeys } from './query-keys';
 
 export function useMe() {
+  // The HTTP stub in repositories.http.ts already returns a fallback when
+  // /users/me is unavailable, so this query never hard-errors.
   return useQuery({ queryKey: queryKeys.me, queryFn: () => repos.users.getMe(), staleTime: Infinity });
 }
 

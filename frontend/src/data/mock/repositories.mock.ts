@@ -209,6 +209,11 @@ const milestones: MilestoneRepository = {
     });
   },
 
+  async assignLogs(milestoneId, logIds) {
+    await draftLogs.updateMany(logIds, { milestone_id: milestoneId, status: 'grouped' });
+    return milestones.get(milestoneId);
+  },
+
   async remove(id) {
     await delay();
     db.write((s) => {

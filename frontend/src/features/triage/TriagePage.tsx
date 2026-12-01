@@ -24,7 +24,7 @@ import {
   useUpdateDraftLog,
   useUpdateDraftLogs,
 } from '../../hooks/useDraftLogs';
-import { useCreateMilestone, useMilestones } from '../../hooks/useMilestones';
+import { useAssignLogsToMilestone, useCreateMilestone, useMilestones } from '../../hooks/useMilestones';
 import { clientColor } from '../../domain/client-color';
 import { milestoneProgress } from '../../domain/milestone-stats';
 import { formatHours, sumMinutes } from '../../domain/duration';
@@ -43,6 +43,7 @@ export default function TriagePage() {
   const updateLog = useUpdateDraftLog();
   const updateLogs = useUpdateDraftLogs();
   const createMilestone = useCreateMilestone();
+  const assignLogs = useAssignLogsToMilestone();
 
   const clients = clientsQuery.data ?? [];
   const logs = logsQuery.data ?? [];
@@ -195,12 +196,9 @@ export default function TriagePage() {
         return;
       }
 
-      await updateLogs.mutateAsync({
-        ids: targetLogIds,
-        input: {
-          milestone_id: milestoneId,
-          status: 'grouped',
-        },
+      await assignLogs.mutateAsync({
+        milestoneId,
+        logIds: targetLogIds,
       });
 
       showToast({
@@ -583,7 +581,7 @@ export default function TriagePage() {
             <Button
               variant="primary"
               onClick={handleConfirmAssignment}
-              loading={updateLogs.isPending || createMilestone.isPending}
+              loading={assignLogs.isPending || createMilestone.isPending}
             >
               Confirmar Asignación
             </Button>

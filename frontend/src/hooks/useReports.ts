@@ -21,7 +21,10 @@ export function useCreateReport() {
     mutationFn: (input: CreateReportInput) => repos.reports.create(input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: queryKeys.reports.all });
+      // Report creation marks milestones as 'completed' — refetch them too.
       void qc.invalidateQueries({ queryKey: queryKeys.milestones.all });
+      // Grouped logs may have their consolidated_hours recalculated.
+      void qc.invalidateQueries({ queryKey: queryKeys.draftLogs.all });
     },
   });
 }
@@ -30,7 +33,23 @@ export function useUpdateReport() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: UpdateReportInput }) => repos.reports.update(id, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.reports.all }),
+    onSuccess: (updated) => {
+      // Update the detail cache immediately for snappy UX (e.g. public-link toggle).
+      qc.setQueryData(queryKeys.reports.detail(updated.id), updated);
+      void qc.invalidateQueries({ queryKey: queryKeys.reports.all });
+    },
+  });
+}
+
+export function useDeleteReport() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => repos.reports.remove(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.reports.all });
+      // Linked milestones revert to in_review when report is deleted.
+      void qc.invalidateQueries({ queryKey: queryKeys.milestones.all });
+    },
   });
 }
 
@@ -38,7 +57,11 @@ export function useEnablePublicLink() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, days }: { id: string; days: number }) => repos.reports.enablePublicLink(id, days),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.reports.all }),
+    onSuccess: (updated) => {
+      // Update detail cache immediately so the public link appears without a full refetch.
+      qc.setQueryData(queryKeys.reports.detail(updated.id), updated);
+      void qc.invalidateQueries({ queryKey: queryKeys.reports.all });
+    },
   });
 }
 

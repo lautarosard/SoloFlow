@@ -26,6 +26,18 @@ export function useUpdateMilestone() {
   });
 }
 
+export function useAssignLogsToMilestone() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ milestoneId, logIds }: { milestoneId: string; logIds: string[] }) =>
+      repos.milestones.assignLogs(milestoneId, logIds),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.milestones.all });
+      void qc.invalidateQueries({ queryKey: queryKeys.draftLogs.all });
+    },
+  });
+}
+
 export function useDeleteMilestone() {
   const qc = useQueryClient();
   return useMutation({

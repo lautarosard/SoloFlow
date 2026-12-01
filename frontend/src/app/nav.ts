@@ -14,7 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/capture', label: 'Captura', icon: Zap, step: 1, primary: true },
   { to: '/triage', label: 'Triaje', icon: Inbox, step: 2, primary: true },
   { to: '/composer', label: 'Redactor', icon: Sparkles, step: 3, primary: true },
-  { to: '/reports', label: 'Reportes', icon: FileCheck2, step: 4, primary: true },
+  { to: '/dispatch', label: 'Reportes', icon: FileCheck2, step: 4, primary: true },
   { to: '/clients', label: 'Clientes', icon: Users, primary: false },
   { to: '/settings', label: 'Ajustes', icon: Settings, primary: false },
 ];

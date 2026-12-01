@@ -31,7 +31,7 @@ export function PageHeader({ title, description, actions, step }: PageHeaderProp
 function FlowStepper({ current }: { current: number }) {
   const steps = [
     ...NAV_ITEMS.filter((i) => i.step && i.step < 4).map((i) => ({ step: i.step!, label: i.label, to: i.to })),
-    { step: 4, label: 'Despacho', to: '/reports' },
+    { step: 4, label: 'Despacho', to: '/dispatch' },
   ];
   return (
     <nav aria-label="Flujo semanal">

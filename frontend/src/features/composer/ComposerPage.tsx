@@ -83,6 +83,11 @@ export default function ComposerPage() {
     logsForMilestone(m.id, clientGroupedLogs).length > 0,
   );
 
+  // Logs belonging strictly to reconciled (non-completed) milestones
+  const reconciledLogs = reconciledMilestones.flatMap((m) =>
+    logsForMilestone(m.id, clientGroupedLogs),
+  );
+
   // Populate local edit state when milestones change
   useEffect(() => {
     setMilestoneEdits((prev) => {
@@ -102,8 +107,8 @@ export default function ComposerPage() {
     });
   }, [clientMilestones]);
 
-  // Total billable hours and estimated payout for the selected client
-  const totalMinutes = sumMinutes(clientGroupedLogs);
+  // Total billable hours and estimated payout for the selected client's active reconciled milestones
+  const totalMinutes = sumMinutes(reconciledLogs);
   const totalHours = formatHours(totalMinutes);
   const hourlyRate = activeClient?.hourly_rate ?? 0;
   const estimatedPayout = (totalMinutes / 60) * hourlyRate;
@@ -348,7 +353,7 @@ export default function ComposerPage() {
           <div className="flex items-center gap-2.5">
             <EyeOff className="size-4 text-fg-muted" aria-hidden />
             <span className="text-body-md font-semibold text-fg">
-              Evidencia Técnica Bruta ({clientGroupedLogs.length} logs vinculados)
+              Evidencia Técnica Bruta ({reconciledLogs.length} logs vinculados)
             </span>
             <span className="rounded-full bg-surface-raised border border-hairline px-2 py-0.5 text-xs text-fg-muted font-medium">
               Oculto al cliente
@@ -367,12 +372,12 @@ export default function ComposerPage() {
               💡 <strong>Privacidad garantizada:</strong> Estos registros son tu evidencia interna de trabajo diario. El cliente final solo recibirá la síntesis de alto valor redactada en los hitos de abajo.
             </div>
 
-            {clientGroupedLogs.length === 0 ? (
+            {reconciledLogs.length === 0 ? (
               <p className="text-body-sm text-fg-muted py-2 text-center">
                 No hay registros agrupados para este cliente.
               </p>
             ) : (
-              clientGroupedLogs.map((log) => (
+              reconciledLogs.map((log) => (
                 <div
                   key={log.id}
                   className="flex items-start justify-between gap-3 rounded-control border border-hairline bg-surface-raised p-2.5 text-body-sm font-mono text-xs"

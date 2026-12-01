@@ -63,6 +63,8 @@ export interface MilestoneRepository {
   get(id: string): Promise<Milestone>;
   create(input: CreateMilestoneInput): Promise<Milestone>;
   update(id: string, input: UpdateMilestoneInput): Promise<Milestone>;
+  /** Assigns draft logs to a milestone, sets them to `grouped`, and recalculates `consolidated_hours`. */
+  assignLogs(milestoneId: string, logIds: string[]): Promise<Milestone>;
   /** Linked logs go back to `pending` (FK is ON DELETE SET NULL). */
   remove(id: string): Promise<void>;
 }

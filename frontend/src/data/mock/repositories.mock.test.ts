@@ -55,6 +55,16 @@ describe('mock milestones', () => {
     expect(logs.every((l) => l.milestone_id === null)).toBe(true);
     expect(logs.some((l) => l.status === 'grouped')).toBe(false);
   });
+
+  it('assignLogs links pending logs and recomputes consolidated_hours', async () => {
+    const before = await repos.milestones.get('ms-auth-pay');
+    const pending = await repos.draftLogs.list({ status: 'pending', clientId: 'cli-fintech-01' });
+    const ids = pending.slice(0, 2).map((l) => l.id);
+    const added = pending.slice(0, 2).reduce((t, l) => t + l.duration_minutes, 0);
+
+    const after = await repos.milestones.assignLogs('ms-auth-pay', ids);
+    expect(after.consolidated_hours).toBeCloseTo(before.consolidated_hours + added / 60, 2);
+  });
 });
 
 describe('mock reports', () => {
