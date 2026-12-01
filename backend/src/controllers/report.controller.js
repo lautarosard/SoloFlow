@@ -112,7 +112,7 @@ export const reportController = {
       }
 
       // Buscar el cliente para congelar la tarifa
-      const client = await ClientModel.findById(client_id);
+      const client = await ClientModel.findById(client_id, req.user.id);
       if (!client) {
         return res.status(404).json({
           status: 'error',

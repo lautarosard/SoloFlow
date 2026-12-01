@@ -3,6 +3,7 @@ import clientRoutes from './client.routes.js';
 import draftLogRoutes from './draft-log.routes.js';
 import milestoneRoutes from './milestone.routes.js';
 import reportRoutes from './report.routes.js';
+import { authMiddleware } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
@@ -15,16 +16,16 @@ router.get('/health', (req, res) => {
 });
 
 // Rutas de clientes (/api/clients)
-router.use('/clients', clientRoutes);
+router.use('/clients', authMiddleware, clientRoutes);
 
 // Rutas de registros borradores (/api/draft-logs)
-router.use('/draft-logs', draftLogRoutes);
+router.use('/draft-logs', authMiddleware, draftLogRoutes);
 
 // Rutas de hitos (/api/milestones)
-router.use('/milestones', milestoneRoutes);
+router.use('/milestones', authMiddleware, milestoneRoutes);
 
 // Rutas de reportes (/api/reports)
-router.use('/reports', reportRoutes);
+router.use('/reports', authMiddleware, reportRoutes);
 
 export default router;
 

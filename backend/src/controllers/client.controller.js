@@ -6,7 +6,7 @@ export const clientController = {
    */
   async getAll(req, res) {
     try {
-      const clients = await ClientModel.findAll();
+      const clients = await ClientModel.findAll(req.user.id);
       return res.status(200).json({
         status: 'success',
         data: clients
@@ -25,7 +25,7 @@ export const clientController = {
   async getById(req, res) {
     try {
       const { id } = req.params;
-      const client = await ClientModel.findById(id);
+      const client = await ClientModel.findById(id, req.user.id);
 
       if (!client) {
         return res.status(404).json({
@@ -81,7 +81,7 @@ export const clientController = {
         code,
         default_channel,
         billing_cycle
-      });
+      }, req.user.id);
 
       return res.status(201).json({
         status: 'success',
@@ -127,7 +127,7 @@ export const clientController = {
         code,
         default_channel,
         billing_cycle
-      });
+      }, req.user.id);
 
       if (!updatedClient) {
         return res.status(404).json({
@@ -154,7 +154,7 @@ export const clientController = {
   async remove(req, res) {
     try {
       const { id } = req.params;
-      const deletedClient = await ClientModel.delete(id);
+      const deletedClient = await ClientModel.delete(id, req.user.id);
 
       if (!deletedClient) {
         return res.status(404).json({

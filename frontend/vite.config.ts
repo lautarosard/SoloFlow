@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  envPrefix: ['DATA_', 'API_', 'MOCK_'],
+  envPrefix: ['DATA_', 'API_', 'MOCK_', 'SUPABASE_'],
   test: {
     environment: 'jsdom',
     env: { MOCK_LATENCY: '0', DATA_SOURCE: 'mock' },

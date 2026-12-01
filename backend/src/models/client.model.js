@@ -1,17 +1,7 @@
 import { supabase } from '../config/supabase.js';
 
-// Identificador de usuario por defecto para la sesión actual
-export const DEFAULT_USER_ID = 'user-martin-123';
-// UUID seeded/fallback para PostgreSQL si la columna user_id tiene restricción UUID
-export const DEFAULT_USER_UUID = process.env.DEFAULT_USER_UUID || '00000000-0000-0000-0000-000000000123';
-
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function resolveUserId(userId = DEFAULT_USER_ID) {
-  if (!userId || userId === DEFAULT_USER_ID) {
-    return DEFAULT_USER_UUID;
-  }
-  return UUID_REGEX.test(userId) ? userId : DEFAULT_USER_UUID;
+function requireUserId(userId) {
+  if (!userId) throw new Error('userId es obligatorio');
 }
 
 function formatClient(row) {
@@ -26,12 +16,12 @@ export const ClientModel = {
   /**
    * Obtiene todos los clientes asociados al usuario activo desde Supabase.
    */
-  async findAll(userId = DEFAULT_USER_ID) {
-    const targetUserId = resolveUserId(userId);
+  async findAll(userId) {
+    requireUserId(userId);
     const { data, error } = await supabase
       .from('clients')
       .select('*')
-      .eq('user_id', targetUserId)
+      .eq('user_id', userId)
       .order('created_at', { ascending: true });
 
     if (error) {
@@ -43,11 +33,9 @@ export const ClientModel = {
   /**
    * Busca un cliente por su identificador único y usuario desde Supabase.
    */
-  async findById(id, userId = DEFAULT_USER_ID) {
-    let query = supabase.from('clients').select('*').eq('id', id);
-    if (userId) {
-      query = query.eq('user_id', resolveUserId(userId));
-    }
+  async findById(id, userId) {
+    requireUserId(userId);
+    const query = supabase.from('clients').select('*').eq('id', id).eq('user_id', userId);
     const { data, error } = await query.maybeSingle();
 
     if (error) {
@@ -59,10 +47,10 @@ export const ClientModel = {
   /**
    * Registra un nuevo cliente en la tabla clients de Supabase.
    */
-  async create(data, userId = DEFAULT_USER_ID) {
-    const targetUserId = resolveUserId(userId);
+  async create(data, userId) {
+    requireUserId(userId);
     const payload = {
-      user_id: targetUserId,
+      user_id: userId,
       name: data.name.trim(),
       code: data.code ? data.code.trim() : null,
       default_channel: data.default_channel ? data.default_channel.trim() : null,
@@ -86,7 +74,7 @@ export const ClientModel = {
   /**
    * Aplica actualización parcial (PATCH) sobre un cliente existente en Supabase.
    */
-  async update(id, data, userId = DEFAULT_USER_ID) {
+  async update(id, data, userId) {
     const payload = {};
     if (data.name !== undefined) payload.name = data.name.trim();
     if (data.code !== undefined) payload.code = data.code ? data.code.trim() : null;
@@ -94,10 +82,8 @@ export const ClientModel = {
     if (data.hourly_rate !== undefined) payload.hourly_rate = Number(data.hourly_rate);
     if (data.billing_cycle !== undefined) payload.billing_cycle = data.billing_cycle ? data.billing_cycle.trim() : null;
 
-    let query = supabase.from('clients').update(payload).eq('id', id);
-    if (userId) {
-      query = query.eq('user_id', resolveUserId(userId));
-    }
+    requireUserId(userId);
+    const query = supabase.from('clients').update(payload).eq('id', id).eq('user_id', userId);
     const { data: updatedClient, error } = await query.select().maybeSingle();
 
     if (error) {
@@ -109,11 +95,9 @@ export const ClientModel = {
   /**
    * Remueve un cliente de Supabase.
    */
-  async delete(id, userId = DEFAULT_USER_ID) {
-    let query = supabase.from('clients').delete().eq('id', id);
-    if (userId) {
-      query = query.eq('user_id', resolveUserId(userId));
-    }
+  async delete(id, userId) {
+    requireUserId(userId);
+    const query = supabase.from('clients').delete().eq('id', id).eq('user_id', userId);
     const { data: deletedClient, error } = await query.select().maybeSingle();
 
     if (error) {
